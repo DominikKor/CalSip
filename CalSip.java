@@ -35,11 +35,11 @@ public class CalSip {
             System.out.println();
 
             System.out.println("1. Eine Mahlzeit eingeben (In Kalorien)");
-            System.out.println("Dann geben Sie bitte 2 ein.");
+            System.out.println("Dann geben Sie bitte 1 ein.");
             System.out.println();
 
             System.out.println("2. Ihre Körpergrunddaten ändern");
-            System.out.println("Dann geben Sie bitte 1 ein.");
+            System.out.println("Dann geben Sie bitte 2 ein.");
             System.out.println();
 
             System.out.println("3. Ihr Ziel ändern (Halten, Abnehmen, Zunehmen)");
