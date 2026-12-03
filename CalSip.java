@@ -3,6 +3,7 @@ import java.util.Scanner;
 public class CalSip {
     public static int kalorientagesgrenze;
     public static int nochFreieKalorien;
+    public static int wasserbedarfInLiternAmTag;
 
     // Verfügbare Ziel-Modi:
     public enum Ziel {
@@ -38,12 +39,24 @@ public class CalSip {
             System.out.println("Dann geben Sie bitte 1 ein.");
             System.out.println();
 
+            System.out.println("1.2. Ausgabe der noch freien Kalorienanzahl.");
+            System.out.println("Dann gebn sie bitte 10 ein.");
+            System.out.println();
+
             System.out.println("2. Ihre Körpergrunddaten ändern");
             System.out.println("Dann geben Sie bitte 2 ein.");
             System.out.println();
 
             System.out.println("3. Ihr Ziel ändern (Halten, Abnehmen, Zunehmen)");
             System.out.println("Dann geben Sie bitte 3 ein.");
+            System.out.println();
+
+            System.out.println("4. Ihren Wasserbedard pro Tag ermittel lassen.");
+            System.out.println("Dann geben Sie bitte 4 ein.");
+            System.out.println();
+
+            System.out.println("4.2. Ihr Wasserbearf pro Tag ausgeben lassen");
+            System.out.println("Dann geben Sie bitte 40 ein.");
             System.out.println();
 
             System.out.println("Um das Programm zu beenden, geben Sie bitte \"A\" ein.");
@@ -77,6 +90,19 @@ public class CalSip {
                 zielModusWaehlen(scanner);
                 System.out.println("Ihr Ziel wurde gespeichert: " + zielModus);
                 // TODO: Erhaltungsbedarf feht noch...
+            }
+
+            else if (taste.equals("4")) {
+                wasserbedarfProTag();
+                System.out.println("Ihr Wasserbedarf pro Tag beträgt " + wasserbedarfInLiternAmTag + "Liter.");
+            }
+
+            else if (taste.equals("40")) {
+                System.out.println("Ihr Wasserbedarf pro Tag beträgt " + wasserbedarfInLiternAmTag + "Liter.");
+            }
+
+            else if (taste.equals("10")) {
+                System.out.println("Sie bürfen noch " + nochFreieKalorien + "Kalorien zu sich nehmen.");
             }
 
             else if (taste.equalsIgnoreCase("a")) {
@@ -119,6 +145,7 @@ public class CalSip {
 
         wasserbedarfInLitern = (int) (wasserbedarfInLitern * 100);
         wasserbedarfInLitern = wasserbedarfInLitern / 100;
+        wasserbedarfInLiternAmTag = (int) wasserbedarfInLitern;
 
         System.out.println("Der Wasserbedarf pro Tag (in Litern) beträgt für sie: " + wasserbedarfInLitern);
         // Wasserbedarf wird ausgegeben.
