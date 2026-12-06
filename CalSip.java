@@ -3,7 +3,7 @@ import java.util.Scanner;
 public class CalSip {
     public static int kalorientagesgrenze;
     public static int nochFreieKalorien;
-    public static int wasserbedarfInLiternAmTag;
+    public static double wasserbedarfInLiternAmTag;
 
     // Verfügbare Ziel-Modi:
     public enum Ziel {
@@ -145,7 +145,7 @@ public class CalSip {
 
         wasserbedarfInLitern = (int) (wasserbedarfInLitern * 100);
         wasserbedarfInLitern = wasserbedarfInLitern / 100;
-        wasserbedarfInLiternAmTag = (int) wasserbedarfInLitern;
+        wasserbedarfInLiternAmTag = wasserbedarfInLitern;
 
         System.out.println("Der Wasserbedarf pro Tag (in Litern) beträgt für sie: " + wasserbedarfInLitern);
         // Wasserbedarf wird ausgegeben.
