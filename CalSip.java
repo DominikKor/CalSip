@@ -156,7 +156,7 @@ public class CalSip {
         wasserbedarfInLitern = wasserbedarfInLitern / 100;
         wasserbedarfInLiternAmTag = wasserbedarfInLitern;
 
-        System.out.println("Der Wasserbedarf pro Tag (in Litern) beträgt für sie: " + wasserbedarfInLitern);
+        //System.out.println("Der Wasserbedarf pro Tag (in Litern) beträgt für sie: " + wasserbedarfInLitern); //Dopplung
         // Wasserbedarf wird ausgegeben.
     }
 
