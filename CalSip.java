@@ -43,6 +43,10 @@ public class CalSip {
             System.out.println("Dann gebn sie bitte 10 ein.");
             System.out.println();
 
+            System.out.println("1.3. Ausgabe der Kalorientagesgrenze.");
+            System.out.println("Dann gben Sie bitte 11 ein.");
+            System.out.println();
+
             System.out.println("2. Ihre Körpergrunddaten ändern");
             System.out.println("Dann geben Sie bitte 2 ein.");
             System.out.println();
@@ -69,6 +73,7 @@ public class CalSip {
 
             System.out.println("====================================");
 
+            //Das ganze musste ach als Swich Case, als kuerzere Variante, funktionieren.(Richard)
             if (taste.equals("1")) {
                 // Ruft die Methode auf, in der man die zu sich genommenen Kalorien eintragen
                 // kann und der noch freie Betrag zurückgegeben wird.
@@ -103,6 +108,10 @@ public class CalSip {
 
             else if (taste.equals("10")) {
                 System.out.println("Sie bürfen noch " + nochFreieKalorien + "Kalorien zu sich nehmen.");
+            }
+
+            else if (taste.equals("11")) {
+                System.out.println("Ihre Kalorientagesgrenze liegt bei " + kalorientagesgrenze + " Kalorien am Tag.");
             }
 
             else if (taste.equalsIgnoreCase("a")) {
