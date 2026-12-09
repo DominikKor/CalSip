@@ -20,20 +20,19 @@ public class CalSip {
     public static int nochFreieKalorien;
     public static double wasserbedarfInLiternAmTag;
     public static double nochZuTrinkenInLitern;
-    public static float weightKilo;
-    public static int heightCentimeters;
-    public static int ageYears;
+    public static float gewichtInKilo;
+    public static int groesseInZentimetern;
+    public static int alterInJahren;
 
     public enum Ziel {
         HALTEN, ABNEHMEN, ZUNEHMEN  // Verfügbare Ziel-Modi
     };
+    // Aktuell gewählter Ziel-Modus (Standard ist Halten):
+    public static Ziel zielModus = Ziel.HALTEN;
 
     //
     // Unveränderliche Konstanten für Berechnungen
     // 
-    // Aktuell gewählter Ziel-Modus (Standard ist Halten):
-    public static Ziel zielModus = Ziel.HALTEN;
-
     // Abnehmen: Anteil der abgezogen wird (Richtwert 15%):
     public static final double DEFIZIT_ANTEIL = 0.15;
     private static final int MIN_DEFIZIT = 300;
@@ -54,16 +53,15 @@ public class CalSip {
         Scanner scanner = new Scanner(System.in);
 
         // Lädt die gespeicherten Benutzerdaten bzw. initialisiert diese beim ersten Start
-        loadFile(scanner);
+        dateiLaden(scanner);
 
         while (true) {
-            printMainMenu();
+            hauptmenueAusgeben();
 
             String auswahl = scanner.next();
 
             System.out.println("====================================");
 
-            // Das ganze müsste auch als Switch Case, als kürzere Variante, funktionieren. (Richard)
             if (auswahl.equals("1")) {
                 // Ruft die Methode auf, in der man die zu sich genommenen Kalorien eintragen
                 // kann und der noch freie Betrag zurückgegeben wird.
@@ -75,7 +73,7 @@ public class CalSip {
                             + " Kalorien zu sich nehmen, bevor Sie Ihre heutige Höchstmenge erreichen.");
                 }
 
-                saveFile();
+                dateiSpeichern();
             }
             
             else if (auswahl.equals("11")) {
@@ -90,7 +88,7 @@ public class CalSip {
                 // Ruft die Methode auf, in der man die Körperdaten eingeben kann und die die
                 // Kalorienanzahl berechnet, wie viele man essen darf, und beides speichert.
 
-                // Die bereits eingenommen Kalorien sollen gespeichert bleiben nachdem das Ziel verändert wird
+                // Die bereits eingenommen Kalorien sollen gespeichert bleiben
                 int bereitsEingenommeneKalorien = kalorientagesgrenze - nochFreieKalorien;
                 // Genauso soll das bereits getrunkene Wasser erhalten bleiben
                 double bereitsGetrunkenInLitern = wasserbedarfInLiternAmTag - nochZuTrinkenInLitern;
@@ -98,7 +96,7 @@ public class CalSip {
                 nochFreieKalorien = kalorientagesgrenze - bereitsEingenommeneKalorien;
                 nochZuTrinkenInLitern = Math.round((wasserbedarfInLiternAmTag - bereitsGetrunkenInLitern) * 100) / 100.0;
 
-                saveFile();
+                dateiSpeichern();
             }
 
             else if (auswahl.equals("3")) {
@@ -107,10 +105,10 @@ public class CalSip {
 
                 // Die bereits eingenommen Kalorien sollen gespeichert bleiben nachdem das Ziel verändert wird
                 int bereitsEingenommeneKalorien = kalorientagesgrenze - nochFreieKalorien;
-                kalorientagesgrenze = berechneZielKalorien(getGrundumsatz());
+                kalorientagesgrenze = berechneZielKalorien(berechneErhaltungsbedarf());
                 nochFreieKalorien = kalorientagesgrenze - bereitsEingenommeneKalorien;
 
-                saveFile();
+                dateiSpeichern();
             }
 
             else if (auswahl.equals("4")) {
@@ -128,7 +126,7 @@ public class CalSip {
                     System.out.println("Sie sollten heute noch " + nochZuTrinkenInLitern + " Liter trinken.");
                 }
 
-                saveFile();
+                dateiSpeichern();
             }
 
             else if (auswahl.equals("42")) {
@@ -155,7 +153,8 @@ public class CalSip {
         scanner.close();
     }
 
-    private static void printMainMenu() {
+    // Gibt das Hauptmenü aus. Die Auswahl des Benutzers wird in der main-Methode verarbeitet.
+    private static void hauptmenueAusgeben() {
         System.out.println("Was möchten Sie tun?");
         System.out.println();
 
@@ -198,22 +197,23 @@ public class CalSip {
         System.out.print("Geben Sie hier Ihre Auswahl ein: ");
     }
 
-    private static void loadFile(Scanner scanner) {
+    // Die Benutzerdaten werden aus user.json geladen und in der Klasse gespeichert
+    private static void dateiLaden(Scanner scanner) {
         JSONObject json;
-        String fileName = "user.json";
-        File f = new File(fileName);
+        String dateiName = "user.json";
+        File datei = new File(dateiName);
         
-        // Datei einlesen falls users.json existiert, sonst leeres JSON Objekt erstellen
+        // Datei einlesen falls user.json existiert, sonst werden die Körperdaten abgefragt.
         // Der Inhalt der Datei wird als JSONObject dargestellt, mit dem dann hier gearbeitet werden kann.
-        if (f.exists()) {
+        if (datei.exists()) {
             try {
-                InputStream is = new FileInputStream(fileName);
+                InputStream eingabeStream = new FileInputStream(dateiName);
 
-                String jsonTxt;
-                try (Scanner jsonScanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
-                    jsonTxt = jsonScanner.useDelimiter("\\A").next();
+                String jsonText;
+                try (Scanner dateiScanner = new Scanner(eingabeStream, StandardCharsets.UTF_8.name())) {
+                    jsonText = dateiScanner.useDelimiter("\\A").next();
                 }
-                json = new JSONObject(jsonTxt);
+                json = new JSONObject(jsonText);
             } catch (FileNotFoundException e) {
                 System.out.println("Datei konnte nicht geöffnet werden.");
                 return;
@@ -224,9 +224,9 @@ public class CalSip {
             return;
         }
 
-        weightKilo = json.getFloat("weightKilo");
-        heightCentimeters = json.getInt("heightCentimeters");
-        ageYears = json.getInt("ageYears");
+        gewichtInKilo = json.getFloat("gewichtInKilo");
+        groesseInZentimetern = json.getInt("groesseInZentimetern");
+        alterInJahren = json.getInt("alterInJahren");
         kalorientagesgrenze = json.getInt("kalorientagesgrenze");
         nochFreieKalorien = json.getInt("nochFreieKalorien");
         wasserbedarfInLiternAmTag = json.getDouble("wasserbedarfInLiternAmTag");
@@ -250,17 +250,19 @@ public class CalSip {
         if (!json.getString("datum").equals(LocalDate.now().toString())) {
             nochFreieKalorien = kalorientagesgrenze;
             nochZuTrinkenInLitern = wasserbedarfInLiternAmTag;
-            saveFile();
+            dateiSpeichern();
         }
     }
 
-    private static void saveFile() {
+    // Die Benutzerdaten aus der Klasse werden in der user.json-Datei gespeichert,
+    // damit diese einen Neustart überdauern
+    private static void dateiSpeichern() {
         JSONObject json = new JSONObject();
-        String fileName = "user.json";
+        String dateiName = "user.json";
         
-        json.put("weightKilo", weightKilo);
-        json.put("heightCentimeters", heightCentimeters);
-        json.put("ageYears", ageYears);
+        json.put("gewichtInKilo", gewichtInKilo);
+        json.put("groesseInZentimetern", groesseInZentimetern);
+        json.put("alterInJahren", alterInJahren);
         json.put("kalorientagesgrenze", kalorientagesgrenze);
         json.put("nochFreieKalorien", nochFreieKalorien);
         json.put("wasserbedarfInLiternAmTag", wasserbedarfInLiternAmTag);
@@ -284,9 +286,9 @@ public class CalSip {
         }
 
         // Datei schreiben und schließen
-        try (FileWriter file = new FileWriter(fileName)) {
-            file.write(json.toString());
-            file.flush();
+        try (FileWriter schreiber = new FileWriter(dateiName)) {
+            schreiber.write(json.toString());
+            schreiber.flush();
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -296,13 +298,13 @@ public class CalSip {
     // Fragt die Körperdaten ab, berechnet die Kalorientagesgrenze und speichert die Daten.
     public static void koerperDatenInitialisieren(Scanner scanner) {
         System.out.print("Gewicht in kg (z.B. 72.5): ");
-        weightKilo = Float.parseFloat(scanner.next());
+        gewichtInKilo = Float.parseFloat(scanner.next());
         System.out.print("Größe in cm: ");
-        heightCentimeters = Integer.parseInt(scanner.next());
+        groesseInZentimetern = Integer.parseInt(scanner.next());
         System.out.print("Alter in Jahren: ");
-        ageYears = Integer.parseInt(scanner.next());
+        alterInJahren = Integer.parseInt(scanner.next());
 
-        kalorientagesgrenze = berechneZielKalorien(getGrundumsatz());
+        kalorientagesgrenze = berechneZielKalorien(berechneErhaltungsbedarf());
         nochFreieKalorien = kalorientagesgrenze;
 
         // Berechnet Wasserbedarf auf Basis der angegebenen Körperwerte und speichert diesen in der Klasse
@@ -310,14 +312,16 @@ public class CalSip {
         nochZuTrinkenInLitern = wasserbedarfInLiternAmTag;
 
         System.out.println("Ihre Kalorientagesgrenze liegt bei " + kalorientagesgrenze + " Kalorien am Tag.");
-        saveFile();
+        dateiSpeichern();
     }
 
-    private static int getGrundumsatz() {
-        // Grundumsatz nach Mifflin-St-Jeor, mal 1.4 für wenig Bewegung
-        return (int) (1.4 * (10 * weightKilo + 6.25 * heightCentimeters - 5 * ageYears - 78));
+    // Berechnet den Erhaltungsbedarf (Kalorien pro Tag, um das Gewicht zu halten):
+    // Grundumsatz nach Mifflin-St-Jeor (ohne Geschlecht, daher -78) mal 1.4 für wenig Bewegung
+    private static int berechneErhaltungsbedarf() {
+        return (int) (1.4 * (10 * gewichtInKilo + 6.25 * groesseInZentimetern - 5 * alterInJahren - 78));
     }
 
+    // Dokumentiert eine Mahlzeit und passt die freien Kalorien an.
     public static int kalorieneingabe(Scanner scanner) {
         System.out.print("Geben Sie hier die eingenommenen Kalorien ein: ");
 
@@ -329,6 +333,7 @@ public class CalSip {
         return ergebnis;
     }
 
+    // Dokumentiert getrunkenes Wasser und passt das noch zu trinkende Wasser an.
     public static double wassereingabe(Scanner scanner) {
         System.out.print("Geben Sie hier die getrunkene Menge in Litern ein (z.B. 0.5): ");
 
@@ -341,11 +346,12 @@ public class CalSip {
         return ergebnis;
     }
 
+    // Berechnet anhand den täglichen Wasserbedarf des Benutzers anhand dessen Gewichts.
     public static void wasserbedarfProTagBerechnen() {
         // 0.0325 Liter pro Kilogramm ist ein Richtwert von der "Techniker Krankenkasse"
-        double wasserbedarfInLitern = weightKilo * 0.0325;
+        double wasserbedarfInLitern = gewichtInKilo * 0.0325;
 
-        // Berechnung erfolg mit Double, da mit Kommazahlen gearbeitet wird.
+        // Berechnung erfolgt mit Double, da mit Kommazahlen gearbeitet wird.
         wasserbedarfInLitern = (int) (wasserbedarfInLitern * 100);
         wasserbedarfInLitern = wasserbedarfInLitern / 100;
         wasserbedarfInLiternAmTag = wasserbedarfInLitern;
@@ -376,17 +382,17 @@ public class CalSip {
         }
     }
 
-    // Berechnung des Erhaltungsbedarfs mit gewähltem Ziel-Modus
-    public static int berechneZielKalorien(int erhaltung) {
+    // Berechnet aus dem Erhaltungsbedarf die Kalorientagesgrenze für den gewählten Ziel-Modus
+    public static int berechneZielKalorien(int erhaltungsbedarf) {
         if (zielModus == Ziel.ABNEHMEN) {
-            int defizit = begrenzen((int) Math.round(erhaltung * DEFIZIT_ANTEIL), MIN_DEFIZIT, MAX_DEFIZIT);
-            return Math.max(erhaltung - defizit, MIN_ZIEL);
+            int defizit = begrenzen((int) Math.round(erhaltungsbedarf * DEFIZIT_ANTEIL), MIN_DEFIZIT, MAX_DEFIZIT);
+            return Math.max(erhaltungsbedarf - defizit, MIN_ZIEL);
         }
         if (zielModus == Ziel.ZUNEHMEN) {
-            int plus = begrenzen((int) Math.round(erhaltung * UEBERSCHUSS_ANTEIL), MIN_UEBERSCHUSS, MAX_UEBERSCHUSS);
-            return erhaltung + plus;
+            int plus = begrenzen((int) Math.round(erhaltungsbedarf * UEBERSCHUSS_ANTEIL), MIN_UEBERSCHUSS, MAX_UEBERSCHUSS);
+            return erhaltungsbedarf + plus;
         }
-        return erhaltung;
+        return erhaltungsbedarf;
     }
 
     // begrenzt einen Wert auf den Bereich zwischen min und max:
