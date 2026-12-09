@@ -19,6 +19,7 @@ public class CalSip {
     public static int kalorientagesgrenze;
     public static int nochFreieKalorien;
     public static double wasserbedarfInLiternAmTag;
+    public static double nochZuTrinkenInLitern;
     public static float weightKilo;
     public static int heightCentimeters;
     public static int ageYears;
@@ -30,7 +31,6 @@ public class CalSip {
     //
     // Unveränderliche Konstanten für Berechnungen
     // 
-
     // Aktuell gewählter Ziel-Modus (Standard ist Halten):
     public static Ziel zielModus = Ziel.HALTEN;
 
@@ -92,8 +92,11 @@ public class CalSip {
 
                 // Die bereits eingenommen Kalorien sollen gespeichert bleiben nachdem das Ziel verändert wird
                 int bereitsEingenommeneKalorien = kalorientagesgrenze - nochFreieKalorien;
+                // Genauso soll das bereits getrunkene Wasser erhalten bleiben
+                double bereitsGetrunkenInLitern = wasserbedarfInLiternAmTag - nochZuTrinkenInLitern;
                 koerperDatenInitialisieren(scanner);
                 nochFreieKalorien = kalorientagesgrenze - bereitsEingenommeneKalorien;
+                nochZuTrinkenInLitern = Math.round((wasserbedarfInLiternAmTag - bereitsGetrunkenInLitern) * 100) / 100.0;
 
                 saveFile();
             }
@@ -113,6 +116,23 @@ public class CalSip {
             else if (auswahl.equals("4")) {
                 wasserbedarfProTagBerechnen();
                 System.out.println("Ihr Wasserbedarf pro Tag beträgt " + wasserbedarfInLiternAmTag + " Liter.");
+            }
+
+            else if (auswahl.equals("41")) {
+                // Ruft die Methode auf, in der man das getrunkene Wasser eintragen kann
+                // und die noch zu trinkende Menge zurückgegeben wird.
+                nochZuTrinkenInLitern = wassereingabe(scanner);
+                if (nochZuTrinkenInLitern <= 0) {
+                    System.out.println("Super! Sie haben Ihren heutigen Wasserbedarf erreicht.");
+                } else {
+                    System.out.println("Sie sollten heute noch " + nochZuTrinkenInLitern + " Liter trinken.");
+                }
+
+                saveFile();
+            }
+
+            else if (auswahl.equals("42")) {
+                System.out.println("Sie sollten heute noch " + nochZuTrinkenInLitern + " Liter trinken.");
             }
 
             else if (auswahl.equalsIgnoreCase("a")) {
@@ -163,6 +183,14 @@ public class CalSip {
         System.out.println("Dann geben Sie bitte 4 ein.");
         System.out.println();
 
+        System.out.println("4.1. Getrunkenes Wasser dokumentieren (In Litern)");
+        System.out.println("Dann geben Sie bitte 41 ein.");
+        System.out.println();
+
+        System.out.println("4.2. Ausgabe der heute noch zu trinkenden Wassermenge");
+        System.out.println("Dann geben Sie bitte 42 ein.");
+        System.out.println();
+
         System.out.println("Um das Programm zu beenden, geben Sie bitte \"A\" ein.");
         System.out.println();
 
@@ -202,7 +230,8 @@ public class CalSip {
         kalorientagesgrenze = json.getInt("kalorientagesgrenze");
         nochFreieKalorien = json.getInt("nochFreieKalorien");
         wasserbedarfInLiternAmTag = json.getDouble("wasserbedarfInLiternAmTag");
-        
+        nochZuTrinkenInLitern = json.getDouble("nochZuTrinkenInLitern");
+
         switch (json.getInt("zielModus")) {
             case 1:
                 zielModus = Ziel.HALTEN;
@@ -217,9 +246,10 @@ public class CalSip {
                 zielModus = Ziel.HALTEN;
         }
 
-        // Datum prüfen, bei neuem Tag nochFreieKalorien zurücksetzen
+        // Datum prüfen, bei neuem Tag nochFreieKalorien und nochZuTrinkenInLitern zurücksetzen
         if (!json.getString("datum").equals(LocalDate.now().toString())) {
             nochFreieKalorien = kalorientagesgrenze;
+            nochZuTrinkenInLitern = wasserbedarfInLiternAmTag;
             saveFile();
         }
     }
@@ -234,6 +264,7 @@ public class CalSip {
         json.put("kalorientagesgrenze", kalorientagesgrenze);
         json.put("nochFreieKalorien", nochFreieKalorien);
         json.put("wasserbedarfInLiternAmTag", wasserbedarfInLiternAmTag);
+        json.put("nochZuTrinkenInLitern", nochZuTrinkenInLitern);
 
         // Datum speichern um am nächsten Tag zurückzusetzen
         json.put("datum", LocalDate.now().toString());
@@ -276,6 +307,7 @@ public class CalSip {
 
         // Berechnet Wasserbedarf auf Basis der angegebenen Körperwerte und speichert diesen in der Klasse
         wasserbedarfProTagBerechnen();
+        nochZuTrinkenInLitern = wasserbedarfInLiternAmTag;
 
         System.out.println("Ihre Kalorientagesgrenze liegt bei " + kalorientagesgrenze + " Kalorien am Tag.");
         saveFile();
@@ -293,6 +325,18 @@ public class CalSip {
         int zusichgenommeneKalorien = Integer.parseInt(scanner.next());
 
         int ergebnis = nochFreieKalorien - zusichgenommeneKalorien;
+
+        return ergebnis;
+    }
+
+    public static double wassereingabe(Scanner scanner) {
+        System.out.print("Geben Sie hier die getrunkene Menge in Litern ein (z.B. 0.5): ");
+
+        // "Double.parseDouble()" wandelt den String in einen double um.
+        double getrunkeneLiter = Double.parseDouble(scanner.next());
+
+        // Auf 2 Nachkommastellen runden, sonst entstehen Werte wie 1.9799999
+        double ergebnis = Math.round((nochZuTrinkenInLitern - getrunkeneLiter) * 100) / 100.0;
 
         return ergebnis;
     }
