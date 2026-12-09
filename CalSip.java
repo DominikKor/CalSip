@@ -1,9 +1,22 @@
 import java.util.Scanner;
+import java.util.concurrent.TimeUnit;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
 
 public class CalSip {
     public static int kalorientagesgrenze;
     public static int nochFreieKalorien;
     public static double wasserbedarfInLiternAmTag;
+
+    public static float weightKilo;
+    public static int heightCentimeters;
+    public static int ageYears;
 
     // Verfügbare Ziel-Modi:
     public enum Ziel {
@@ -68,7 +81,7 @@ public class CalSip {
 
             System.out.println("====================================");
             System.out.print("Geben Sie hier ihre Auswahl ein: ");
-            
+
             String taste = scanner.next();
 
             System.out.println("====================================");
@@ -89,6 +102,7 @@ public class CalSip {
             else if (taste.equals("2")) {
                 // Ruft die Methode auf, in der man die Körperdaten eingeben kann und die die
                 // Kalorienanzahl berechnet, wie viele man essen darf, und beides speichert.
+                koerperDatenInitialisieren();
             }
 
             else if (taste.equals("3")) {
@@ -120,11 +134,70 @@ public class CalSip {
 
             else {
                 System.out.println("Ungültige Eingabe.");
+
+                // 1 Sekunde warten
+                try {
+                    TimeUnit.SECONDS.sleep(1);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
             }
         }
         System.out.print("CalSip wurde beendet. Wir wünschen noch einen schönen Tag und bleiben Sie gesund.");
 
         scanner.close();
+    }
+
+    private static void loadFile() {
+        JSONObject json;
+        String fileName = "user.json";
+        File f = new File(fileName);
+        
+        // Datei einlesen falls users.json existiert, sonst leeres JSON Objekt erstellen
+        // Der Inhalt der Datei wird als JSONObject dargestellt, mit dem dann hier gearbeitet werden kann.
+        if (f.exists()) {
+            try {
+                InputStream is = new FileInputStream(fileName);
+
+                String jsonTxt;
+                try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
+                    jsonTxt = scanner.useDelimiter("\\A").next();
+                }
+                json = new JSONObject(jsonTxt);
+            } catch (FileNotFoundException e) {
+                System.out.println("Datei konnte nicht geöffnet werden.");
+                return;
+            }
+        } else {
+            json = new JSONObject();
+        }
+
+        weightKilo = json.getFloat("weightKilo");
+        heightCentimeters = json.getInt("heightCentimeters");
+        ageYears = json.getInt("ageYears");
+    }
+
+    private static void saveFile() {
+        JSONObject json = new JSONObject();
+        String fileName = "user.json";
+        
+        json.put("weightKilo", weightKilo);
+        json.put("heightCentimeters", heightCentimeters);
+        json.put("ageYears", ageYears);
+
+        // Datei schreiben und schließen
+        try (FileWriter file = new FileWriter(fileName)) {
+            file.write(json.toString());
+            file.flush();
+
+        } catch (IOException e) {
+            e.fillInStackTrace();
+        }
+    }
+
+    public static void koerperDatenInitialisieren() {
+ 
+
     }
 
     public static int kalorieneingabe() {
