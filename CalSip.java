@@ -219,7 +219,9 @@ public class CalSip {
                 return;
             }
         } else {
-            // Datei existiert noch nicht, erster Start
+            // Datei existiert noch nicht, erster Start: erst Ziel, dann Körperdaten abfragen,
+            // damit die Kalorientagesgrenze direkt zum gewählten Ziel passt
+            zielModusWaehlen(scanner);
             koerperDatenInitialisieren(scanner);
             return;
         }

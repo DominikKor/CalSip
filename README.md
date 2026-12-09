@@ -8,7 +8,7 @@ Entstanden ist das Ganze als Gruppenprojekt von Aaron, Nico, Richard und Dominik
 
 Man braucht Java 17 oder neuer. Die JSON-Bibliothek liegt schon im Ordner `lib/`.
 
-**In VS Code:** Ordner öffnen, `CalSip.java` öfnnen und oben bei `main` auf „Run“ klicken. VS Code findet die .jar der JSON-Bibliothek in `lib/` von alleine.
+**In VS Code:** Ordner öffnen, `CalSip.java` öffnen und oben bei `main` auf „Run“ klicken. VS Code findet die .jar der JSON-Bibliothek in `lib/` von alleine.
 
 **Im Terminal** (im Projektordner):
 
@@ -21,7 +21,7 @@ Unter Windows beim zweiten Befehl `;` statt `:` nehmen.
 
 ## Was man machen kann
 
-Beim allerersten Start fragt CalSip nach Gewicht, Größe und Alter. Danach kommt das Hauptmenü:
+Beim allerersten Start fragt CalSip nach dem Ziel (halten, abnehmen oder zunehmen) und dann nach Gewicht, Größe und Alter. Danach kommt das Hauptmenü:
 
 | Eingabe | Was passiert |
 |---|---|
@@ -52,4 +52,18 @@ Wenn man mitten am Tag das Ziel oder die Körperdaten ändert, bleibt alles erha
 
 Alle Daten landen in `user.json` im Projektordner. Dadurch ist nach einem Neustart alles noch da. Am nächsten Tag werden die freien Kalorien und das noch zu trinkende Wasser automatisch wieder auf den vollen Tageswert gesetzt.
 
-Wer von vorne anfangen will (oder nach einem Update eine Fehlermeldung beim Start bekommt), löscht einfach die `user.json`. Beim nächsten Start werden die Körperdaten dann neu abgefragt.
+Wer von vorne anfangen will (oder nach einem Update eine Fehlermeldung beim Start bekommt), löscht einfach die `user.json`. Beim nächsten Start werden Ziel und Körperdaten dann neu abgefragt.
+
+## User Stories – was wir umgesetzt haben
+
+**(1) Als Sportler eintragen, wie viel ich getrunken habe, und sehen, wie viel noch fehlt** – umgesetzt.
+Mit `41` trägt man ein, was man getrunken hat, mit `42` sieht man, wie viel heute noch fehlt. Der Tagesbedarf wird aus dem Körpergewicht berechnet. Was wir nicht eingebaut haben: Sport wird beim Wasserbedarf nicht extra berücksichtigt. Es ist ein allgemeiner Richtwert, für Sportler eher zu niedrig.
+
+**(2) Gegessene Kalorien eintragen und sehen, wie viel ich noch essen darf** – umgesetzt.
+Mit `1` trägt man eine Mahlzeit ein und bekommt direkt die noch freien Kalorien angezeigt. Ist die Grenze erreicht, kommt eine Warnung. Mit `11` und `12` kann man den Stand jederzeit abfragen.
+
+**(3) Beim Start den Ziel-Modus „Abnehmen“ wählen, für ein gesundes Kaloriendefizit** – umgesetzt.
+Beim ersten Start wird das Ziel abgefragt, später kann man es mit `3` jederzeit ändern. Beim Abnehmen ziehen wir 15 % ab, aber nur zwischen 300 und 500 kcal und nie unter 1200 kcal am Tag. So ist das Defizit spürbar, aber nicht extrem. Wechselt man mitten am Tag das Ziel, bleibt das bisher Gegessene erhalten.
+
+**(4) Als neuer Benutzer Alter, Gewicht und Größe eingeben, damit das Kalorienziel berechnet und gespeichert wird** – umgesetzt.
+Beim ersten Start werden die Daten abgefragt, die Kalorientagesgrenze wird berechnet und angezeigt und in `user.json` für die nächsten Starts gespeichert. Vereinfacht haben wir die Rechnung: Wir fragen kein Geschlecht ab und nehmen einen festen Aktivitätsfaktor (1.4). Dadurch ist das Ergebnis ungenauer, dafür bleibt die Eingabe kurz.
