@@ -7,23 +7,31 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+
 import org.json.JSONObject;
 
 public class CalSip {
+    // 
+    // Benutzerspezifische Variablen
+    // Diese werden in user.json gespeichert
+    // 
     public static int kalorientagesgrenze;
     public static int nochFreieKalorien;
     public static double wasserbedarfInLiternAmTag;
-
     public static float weightKilo;
     public static int heightCentimeters;
     public static int ageYears;
 
-    // Verfügbare Ziel-Modi:
     public enum Ziel {
-        HALTEN, ABNEHMEN, ZUNEHMEN
+        HALTEN, ABNEHMEN, ZUNEHMEN  // Verfügbare Ziel-Modi
     };
 
-    // Aktuell gewählter Ziel-Modus (Standart ist Halten):
+    //
+    // Unveränderliche Konstanten für Berechnungen
+    // 
+
+    // Aktuell gewählter Ziel-Modus (Standard ist Halten):
     public static Ziel zielModus = Ziel.HALTEN;
 
     // Abnehmen: Anteil der abgezogen wird (Richtwert 15%):
@@ -42,93 +50,72 @@ public class CalSip {
     public static void main(String[] args) {
 
         System.out.println("Hallo und Willkommen bei CalSip!");
+
         Scanner scanner = new Scanner(System.in);
 
+        // Lädt die gespeicherten Benutzerdaten bzw. initialisiert diese beim ersten Start
+        loadFile(scanner);
+
         while (true) {
-            System.out.println("Was möchten Sie tun?");
-            System.out.println();
+            printMainMenu();
 
-            System.out.println("1. Eine Mahlzeit eingeben (In Kalorien)");
-            System.out.println("Dann geben Sie bitte 1 ein.");
-            System.out.println();
-
-            System.out.println("1.2. Ausgabe der noch freien Kalorienanzahl.");
-            System.out.println("Dann gebn sie bitte 10 ein.");
-            System.out.println();
-
-            System.out.println("1.3. Ausgabe der Kalorientagesgrenze.");
-            System.out.println("Dann gben Sie bitte 11 ein.");
-            System.out.println();
-
-            System.out.println("2. Ihre Körpergrunddaten ändern");
-            System.out.println("Dann geben Sie bitte 2 ein.");
-            System.out.println();
-
-            System.out.println("3. Ihr Ziel ändern (Halten, Abnehmen, Zunehmen)");
-            System.out.println("Dann geben Sie bitte 3 ein.");
-            System.out.println();
-
-            System.out.println("4. Ihren Wasserbedard pro Tag ermittel lassen.");
-            System.out.println("Dann geben Sie bitte 4 ein.");
-            System.out.println();
-
-            System.out.println("4.2. Ihr Wasserbearf pro Tag ausgeben lassen");
-            System.out.println("Dann geben Sie bitte 40 ein.");
-            System.out.println();
-
-            System.out.println("Um das Programm zu beenden, geben Sie bitte \"A\" ein.");
-            System.out.println();
-
-            System.out.println("====================================");
-            System.out.print("Geben Sie hier ihre Auswahl ein: ");
-
-            String taste = scanner.next();
+            String auswahl = scanner.next();
 
             System.out.println("====================================");
 
-            //Das ganze musste ach als Swich Case, als kuerzere Variante, funktionieren.(Richard)
-            if (taste.equals("1")) {
+            // Das ganze müsste auch als Switch Case, als kürzere Variante, funktionieren. (Richard)
+            if (auswahl.equals("1")) {
                 // Ruft die Methode auf, in der man die zu sich genommenen Kalorien eintragen
                 // kann und der noch freie Betrag zurückgegeben wird.
-                nochFreieKalorien = kalorieneingabe();
+                nochFreieKalorien = kalorieneingabe(scanner);
                 if (nochFreieKalorien <= 0) {
                     System.out.println("Achtung! Sie haben Ihre heutige Kalorienhöchstgrenze erreicht.");
                 } else {
                     System.out.println("Sie dürfen noch " + nochFreieKalorien
                             + " Kalorien zu sich nehmen, bevor Sie Ihre heutige Höchstmenge erreichen.");
                 }
-            }
 
-            else if (taste.equals("2")) {
-                // Ruft die Methode auf, in der man die Körperdaten eingeben kann und die die
-                // Kalorienanzahl berechnet, wie viele man essen darf, und beides speichert.
-                koerperDatenInitialisieren();
+                saveFile();
             }
-
-            else if (taste.equals("3")) {
-                zielModusWaehlen(scanner);
-                System.out.println("Ihr Ziel wurde gespeichert: " + zielModus);
-                // TODO: Erhaltungsbedarf feht noch...
+            
+            else if (auswahl.equals("11")) {
+                System.out.println("Sie dürfen noch " + nochFreieKalorien + " Kalorien zu sich nehmen.");
             }
-
-            else if (taste.equals("4")) {
-                wasserbedarfProTag();
-                System.out.println("Ihr Wasserbedarf pro Tag beträgt " + wasserbedarfInLiternAmTag + "Liter.");
-            }
-
-            else if (taste.equals("40")) {
-                System.out.println("Ihr Wasserbedarf pro Tag beträgt " + wasserbedarfInLiternAmTag + "Liter.");
-            }
-
-            else if (taste.equals("10")) {
-                System.out.println("Sie bürfen noch " + nochFreieKalorien + "Kalorien zu sich nehmen.");
-            }
-
-            else if (taste.equals("11")) {
+            
+            else if (auswahl.equals("12")) {
                 System.out.println("Ihre Kalorientagesgrenze liegt bei " + kalorientagesgrenze + " Kalorien am Tag.");
             }
 
-            else if (taste.equalsIgnoreCase("a")) {
+            else if (auswahl.equals("2")) {
+                // Ruft die Methode auf, in der man die Körperdaten eingeben kann und die die
+                // Kalorienanzahl berechnet, wie viele man essen darf, und beides speichert.
+
+                // Die bereits eingenommen Kalorien sollen gespeichert bleiben nachdem das Ziel verändert wird
+                int bereitsEingenommeneKalorien = kalorientagesgrenze - nochFreieKalorien;
+                koerperDatenInitialisieren(scanner);
+                nochFreieKalorien = kalorientagesgrenze - bereitsEingenommeneKalorien;
+
+                saveFile();
+            }
+
+            else if (auswahl.equals("3")) {
+                zielModusWaehlen(scanner);
+                System.out.println("Ihr Ziel wurde gespeichert: " + zielModus);
+
+                // Die bereits eingenommen Kalorien sollen gespeichert bleiben nachdem das Ziel verändert wird
+                int bereitsEingenommeneKalorien = kalorientagesgrenze - nochFreieKalorien;
+                kalorientagesgrenze = berechneZielKalorien(getGrundumsatz());
+                nochFreieKalorien = kalorientagesgrenze - bereitsEingenommeneKalorien;
+
+                saveFile();
+            }
+
+            else if (auswahl.equals("4")) {
+                wasserbedarfProTagBerechnen();
+                System.out.println("Ihr Wasserbedarf pro Tag beträgt " + wasserbedarfInLiternAmTag + " Liter.");
+            }
+
+            else if (auswahl.equalsIgnoreCase("a")) {
                 break;
             }
 
@@ -148,7 +135,42 @@ public class CalSip {
         scanner.close();
     }
 
-    private static void loadFile() {
+    private static void printMainMenu() {
+        System.out.println("Was möchten Sie tun?");
+        System.out.println();
+
+        System.out.println("1. Eine Mahlzeit dokumentieren (In Kalorien)");
+        System.out.println("Dann geben Sie bitte 1 ein.");
+        System.out.println();
+
+        System.out.println("1.1. Ausgabe der noch freien Kalorienanzahl heute");
+        System.out.println("Dann geben sie bitte 11 ein.");
+        System.out.println();
+
+        System.out.println("1.2. Ausgabe der Kalorientagesgrenze");
+        System.out.println("Dann geben Sie bitte 12 ein.");
+        System.out.println();
+
+        System.out.println("2. Ihre Körpergrunddaten ändern");
+        System.out.println("Dann geben Sie bitte 2 ein.");
+        System.out.println();
+
+        System.out.println("3. Ihr Ziel ändern (Halten, Abnehmen, Zunehmen)");
+        System.out.println("Dann geben Sie bitte 3 ein.");
+        System.out.println();
+
+        System.out.println("4. Ihren täglichen Wasserbedarf ermitteln lassen");
+        System.out.println("Dann geben Sie bitte 4 ein.");
+        System.out.println();
+
+        System.out.println("Um das Programm zu beenden, geben Sie bitte \"A\" ein.");
+        System.out.println();
+
+        System.out.println("====================================");
+        System.out.print("Geben Sie hier Ihre Auswahl ein: ");
+    }
+
+    private static void loadFile(Scanner scanner) {
         JSONObject json;
         String fileName = "user.json";
         File f = new File(fileName);
@@ -160,8 +182,8 @@ public class CalSip {
                 InputStream is = new FileInputStream(fileName);
 
                 String jsonTxt;
-                try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
-                    jsonTxt = scanner.useDelimiter("\\A").next();
+                try (Scanner jsonScanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
+                    jsonTxt = jsonScanner.useDelimiter("\\A").next();
                 }
                 json = new JSONObject(jsonTxt);
             } catch (FileNotFoundException e) {
@@ -169,12 +191,37 @@ public class CalSip {
                 return;
             }
         } else {
-            json = new JSONObject();
+            // Datei existiert noch nicht, erster Start
+            koerperDatenInitialisieren(scanner);
+            return;
         }
 
         weightKilo = json.getFloat("weightKilo");
         heightCentimeters = json.getInt("heightCentimeters");
         ageYears = json.getInt("ageYears");
+        kalorientagesgrenze = json.getInt("kalorientagesgrenze");
+        nochFreieKalorien = json.getInt("nochFreieKalorien");
+        wasserbedarfInLiternAmTag = json.getDouble("wasserbedarfInLiternAmTag");
+        
+        switch (json.getInt("zielModus")) {
+            case 1:
+                zielModus = Ziel.HALTEN;
+                break;
+            case 2:
+                zielModus = Ziel.ABNEHMEN;
+                break;
+            case 3:
+                zielModus = Ziel.ZUNEHMEN;
+                break;
+            default:
+                zielModus = Ziel.HALTEN;
+        }
+
+        // Datum prüfen, bei neuem Tag nochFreieKalorien zurücksetzen
+        if (!json.getString("datum").equals(LocalDate.now().toString())) {
+            nochFreieKalorien = kalorientagesgrenze;
+            saveFile();
+        }
     }
 
     private static void saveFile() {
@@ -184,6 +231,26 @@ public class CalSip {
         json.put("weightKilo", weightKilo);
         json.put("heightCentimeters", heightCentimeters);
         json.put("ageYears", ageYears);
+        json.put("kalorientagesgrenze", kalorientagesgrenze);
+        json.put("nochFreieKalorien", nochFreieKalorien);
+        json.put("wasserbedarfInLiternAmTag", wasserbedarfInLiternAmTag);
+
+        // Datum speichern um am nächsten Tag zurückzusetzen
+        json.put("datum", LocalDate.now().toString());
+
+        switch (zielModus) {
+            case HALTEN:
+                json.put("zielModus", 1);
+                break;
+            case ABNEHMEN:
+                json.put("zielModus", 2);
+                break;
+            case ZUNEHMEN:
+                json.put("zielModus", 3);
+                break;
+            default:
+                json.put("zielModus", 1);
+        }
 
         // Datei schreiben und schließen
         try (FileWriter file = new FileWriter(fileName)) {
@@ -191,46 +258,53 @@ public class CalSip {
             file.flush();
 
         } catch (IOException e) {
-            e.fillInStackTrace();
+            e.printStackTrace();
         }
     }
 
-    public static void koerperDatenInitialisieren() {
- 
+    // Fragt die Körperdaten ab, berechnet die Kalorientagesgrenze und speichert die Daten.
+    public static void koerperDatenInitialisieren(Scanner scanner) {
+        System.out.print("Gewicht in kg (z.B. 72.5): ");
+        weightKilo = Float.parseFloat(scanner.next());
+        System.out.print("Größe in cm: ");
+        heightCentimeters = Integer.parseInt(scanner.next());
+        System.out.print("Alter in Jahren: ");
+        ageYears = Integer.parseInt(scanner.next());
 
+        kalorientagesgrenze = berechneZielKalorien(getGrundumsatz());
+        nochFreieKalorien = kalorientagesgrenze;
+
+        // Berechnet Wasserbedarf auf Basis der angegebenen Körperwerte und speichert diesen in der Klasse
+        wasserbedarfProTagBerechnen();
+
+        System.out.println("Ihre Kalorientagesgrenze liegt bei " + kalorientagesgrenze + " Kalorien am Tag.");
+        saveFile();
     }
 
-    public static int kalorieneingabe() {
-        Scanner scanner = new Scanner(System.in);
+    private static int getGrundumsatz() {
+        // Grundumsatz nach Mifflin-St-Jeor, mal 1.4 für wenig Bewegung
+        return (int) (1.4 * (10 * weightKilo + 6.25 * heightCentimeters - 5 * ageYears - 78));
+    }
+
+    public static int kalorieneingabe(Scanner scanner) {
+        System.out.print("Geben Sie hier die eingenommenen Kalorien ein: ");
+
         // "Integer.parseInt()" wandelt den String in einen int um.
         int zusichgenommeneKalorien = Integer.parseInt(scanner.next());
+
         int ergebnis = nochFreieKalorien - zusichgenommeneKalorien;
-        scanner.close();
+
         return ergebnis;
     }
 
-    public static void wasserbedarfProTag() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Geben sie ihr Körpergewicht in Kilogramm ein: ");
-        int körpergewichtInKilogramm = scanner.nextInt();
-        scanner.close();
-
-        /*
-         * Konsoleneingabe: Scanner ist eine Möglichkeit in Java um einen Input eines
-         * Users zu bekommen. Hier wird ein Objekt "scanner" erschaffen und die nächste
-         * eingegebene Ganzzahl dem Körpergewicht zugeschrieben.
-         */
-
+    public static void wasserbedarfProTagBerechnen() {
         // 0.0325 Liter pro Kilogramm ist ein Richtwert von der "Techniker Krankenkasse"
-        double wasserbedarfInLitern = körpergewichtInKilogramm * 0.0325;
-        // Berechnung erfolg mit Double, da mit Kommazahlen gearbeitet wird.
+        double wasserbedarfInLitern = weightKilo * 0.0325;
 
+        // Berechnung erfolg mit Double, da mit Kommazahlen gearbeitet wird.
         wasserbedarfInLitern = (int) (wasserbedarfInLitern * 100);
         wasserbedarfInLitern = wasserbedarfInLitern / 100;
         wasserbedarfInLiternAmTag = wasserbedarfInLitern;
-
-        //System.out.println("Der Wasserbedarf pro Tag (in Litern) beträgt für sie: " + wasserbedarfInLitern); //Dopplung
-        // Wasserbedarf wird ausgegeben.
     }
 
     // lässt den Nutzer seinen Ziel-Modus wählen und speichert es
@@ -245,17 +319,20 @@ public class CalSip {
 
             if (eingabe.equals("1")) {
                 zielModus = Ziel.HALTEN;
+                break;
             } else if (eingabe.equals("2")) {
                 zielModus = Ziel.ABNEHMEN;
+                break;
             } else if (eingabe.equals("3")) {
                 zielModus = Ziel.ZUNEHMEN;
+                break;
             } else {
                 System.out.println("Ungültige Eingabe. Bitte 1, 2 oder 3 eingeben.");
             }
         }
     }
 
-    // Berechnung des Erhaltungsbedarft mit gewähltem Ziel-Modus
+    // Berechnung des Erhaltungsbedarfs mit gewähltem Ziel-Modus
     public static int berechneZielKalorien(int erhaltung) {
         if (zielModus == Ziel.ABNEHMEN) {
             int defizit = begrenzen((int) Math.round(erhaltung * DEFIZIT_ANTEIL), MIN_DEFIZIT, MAX_DEFIZIT);
